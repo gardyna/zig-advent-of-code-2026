@@ -2,3 +2,6 @@
 zig-out/
 zig-pkg/
 *.o
+
+# Advent of Code puzzle inputs
+input.txt
