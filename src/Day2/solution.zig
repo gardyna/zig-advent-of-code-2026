@@ -58,8 +58,7 @@ fn countColors(program:[]const u8) ![color_count]u32 {
 }
 
 fn greedyDistance(program: []const u8) !u64 {
-    const trimmed = std.mem.trim(u8, program, "\r\n");
-    var counts = try countColors(trimmed);
+    var counts = try countColors(program);
     var current: u8 = 0;
     var total: u64 = 0;
     while (true) {
