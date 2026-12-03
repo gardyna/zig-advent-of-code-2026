@@ -35,21 +35,32 @@ pub fn solve(io: Io, gpa: Allocator) !void {
     defer gpa.free(input);
 
     std.debug.print("part 1: {d}\n", .{ try countSquares(input) });
+    std.debug.print("part 2: {d}\n", .{ try countRotatedSquares(input)});
 }
 
 fn countSquares(map: []const u8) !u64 {
+    return count(map, false);
+}
+
+fn countRotatedSquares(map: []const u8) !u64 {
+     return count(map, true);
+}
+
+fn count(map: []const u8, is_rotation_allowed: bool) !u64 {
     const grid = try Grid.init(map);
     var counter: u64 = 0;
     for (0..grid.height) |row| {
         for (0..grid.width) |col| {
-            if (!grid.isTree(row, col)) { continue; }
-            // assume we are at a top left corner
             var size: usize = 1;
             while (row + size < grid.height and col + size < grid.width) : (size += 1) {
-                const isSquare = grid.isTree(row, col + size) // top right
-                    and grid.isTree(row + size, col) // bottom left
-                    and grid.isTree(row + size, col + size); // bottom right
-                counter += if (isSquare) 1 else 0;
+                const offset_count = if (is_rotation_allowed) size else 1;
+                for (0..offset_count) |k| {
+                    const isSquare = grid.isTree(row, col + k) // top
+                        and grid.isTree(row + k, col + size) // right
+                        and grid.isTree(row + size, col + size - k) // bottom
+                        and grid.isTree(row + size - k, col); // left
+                    counter += if (isSquare) 1 else 0;
+                }
             }
         }
     }
@@ -153,7 +164,11 @@ test "cluster for 30" {
 }
 
 fn expectSquares(expected: u64, map: []const u8) !void {
-    try std.testing.expectEqual(expected, countSquares(map));
+    return std.testing.expectEqual(expected, countSquares(map));
+}
+
+fn expectRotatedSquares(expected: u64, map: []const u8) !void {
+    return std.testing.expectEqual(expected, countRotatedSquares(map));
 }
 
 test "Grid.init" {
@@ -187,4 +202,85 @@ test "non rect returns error" {
         \\#
     );
     try std.testing.expectError(GridError.NotRectangular, grid);
+}
+
+test "rotated: one square, axis-aligned corners" {
+    try expectRotatedSquares(1,
+        \\#...#
+        \\.....
+        \\.....
+        \\.....
+        \\#...#
+    );
+}
+test "rotated: one square, tilted s=4 k=1" {
+    try expectRotatedSquares(1,
+        \\.#...
+        \\....#
+        \\.....
+        \\#....
+        \\...#.
+    );
+}
+test "rotated: one square, diamond" {
+    try expectRotatedSquares(1,
+        \\..#..
+        \\.....
+        \\#...#
+        \\.....
+        \\..#..
+    );
+}
+test "rotated: one square, tilted 7x7" {
+    try expectRotatedSquares(1,
+        \\....#..
+        \\.......
+        \\#......
+        \\.......
+        \\......#
+        \\.......
+        \\..#....
+    );
+}
+test "rotated: six squares, aligned 3x3 lattice" {
+    try expectRotatedSquares(6,
+        \\#..#..#
+        \\.......
+        \\.......
+        \\#..#..#
+        \\.......
+        \\.......
+        \\#..#..#
+    );
+}
+test "rotated: six squares, tilted lattice" {
+    try expectRotatedSquares(6,
+        \\..#....
+        \\....#..
+        \\.#....#
+        \\...#...
+        \\#....#.
+        \\..#....
+        \\....#..
+    );
+}
+test "rotated: cluttered 5x5 has 5" {
+    try expectRotatedSquares(5,
+        \\#.###
+        \\.##.#
+        \\##.##
+        \\.#.#.
+        \\.##.#
+    );
+}
+test "rotated: full 7x7 has 196" {
+    try expectRotatedSquares(196,
+        \\#######
+        \\#######
+        \\#######
+        \\#######
+        \\#######
+        \\#######
+        \\#######
+    );
 }
