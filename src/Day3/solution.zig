@@ -164,11 +164,11 @@ test "cluster for 30" {
 }
 
 fn expectSquares(expected: u64, map: []const u8) !void {
-    return std.testing.expectEqual(expected, countSquares(map));
+    return std.testing.expectEqual(expected, try countSquares(map));
 }
 
 fn expectRotatedSquares(expected: u64, map: []const u8) !void {
-    return std.testing.expectEqual(expected, countRotatedSquares(map));
+    return std.testing.expectEqual(expected, try countRotatedSquares(map));
 }
 
 test "Grid.init" {
