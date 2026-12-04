@@ -2,17 +2,15 @@ const std = @import("std");
 const Io = std.Io;
 const Allocator = std.mem.Allocator;
 
-const ColorError = error { 
-    InvalidColor
-};
+const ColorError = error{InvalidColor};
 
 const color_count = 6;
 
 pub fn solve(io: Io, gpa: Allocator) !void {
     const input = try std.Io.Dir.cwd().readFileAlloc(io, "src/Day2/input.txt", gpa, Io.Limit.unlimited);
     defer gpa.free(input);
-    std.debug.print("part 1: {d}\n", .{ try totalDistance(input) });
-    std.debug.print("part 2: {d}\n", .{ try greedyDistance(input) });
+    std.debug.print("part 1: {d}\n", .{try totalDistance(input)});
+    std.debug.print("part 2: {d}\n", .{try greedyDistance(input)});
 }
 
 fn totalDistance(program: []const u8) !u64 {
@@ -33,7 +31,7 @@ fn colorIndex(color: u8) !u8 {
         'o' => 1, // orange
         'y' => 2, // yellow
         'g' => 3, // green
-        'b' => 4, // blue 
+        'b' => 4, // blue
         'v' => 5, // violet
         else => ColorError.InvalidColor,
     };
@@ -47,7 +45,7 @@ fn distance(from: u8, to: u8) u8 {
     return dist;
 }
 
-fn countColors(program:[]const u8) ![color_count]u32 {
+fn countColors(program: []const u8) ![color_count]u32 {
     const trimmed = std.mem.trim(u8, program, "\r\n");
     var counts: [color_count]u32 = @splat(0);
     for (trimmed) |char| {
@@ -80,7 +78,7 @@ fn greedyDistance(program: []const u8) !u64 {
         total += best_distance;
         current = chosen;
     }
-    
+
     return total;
 }
 
@@ -140,12 +138,12 @@ test "newlines at ends don't error" {
 }
 test "newline in middle of input error" {
     const program = "ob\nbvb";
-    try std.testing.expectError(ColorError.InvalidColor,totalDistance(program));
+    try std.testing.expectError(ColorError.InvalidColor, totalDistance(program));
 }
 
 test "count colors rybryb" {
     const counts = try countColors("rybryb");
-    try std.testing.expectEqual([color_count]u32 { 2, 0, 2, 0, 2, 0}, counts);
+    try std.testing.expectEqual([color_count]u32{ 2, 0, 2, 0, 2, 0 }, counts);
 }
 
 test "max rybryb" {

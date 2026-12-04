@@ -8,8 +8,8 @@ pub fn solve(io: Io, gpa: Allocator) !void {
     const input = try std.Io.Dir.cwd().readFileAlloc(io, "src/Day1/input.txt", gpa, Io.Limit.unlimited);
     defer gpa.free(input);
     const counts = try countIds(input);
-    std.debug.print("part 1: {d}\n", .{ mostCommonProduct(counts) });
-    std.debug.print("part 2: {d}\n", .{ leastCommonProduct(counts) });
+    std.debug.print("part 1: {d}\n", .{mostCommonProduct(counts)});
+    std.debug.print("part 2: {d}\n", .{leastCommonProduct(counts)});
 }
 
 fn countIds(input: []const u8) ![max_id]u32 {
@@ -59,53 +59,55 @@ fn leastCommonProduct(counts: [max_id]u32) u64 {
 }
 
 test "Day 1 part 1" {
-    const example = \\57
-    \\57
-    \\55
-    \\57
-    \\76
-    \\78
-    \\57
-    \\45
-    \\43
-    \\78
-    \\43
-    \\76
-    \\43
-    \\78
-    \\57
-    \\45
-    \\57
-    \\76
-    \\43
-    \\43
-    \\76
+    const example =
+        \\57
+        \\57
+        \\55
+        \\57
+        \\76
+        \\78
+        \\57
+        \\45
+        \\43
+        \\78
+        \\43
+        \\76
+        \\43
+        \\78
+        \\57
+        \\45
+        \\57
+        \\76
+        \\43
+        \\43
+        \\76
     ;
-    try std.testing.expectEqual(186276,  mostCommonProduct(try countIds(example)));
+    try std.testing.expectEqual(186276, mostCommonProduct(try countIds(example)));
 }
 
 test "Day 1 part 2" {
-    const example = \\57
-    \\57
-    \\55
-    \\57
-    \\76
-    \\78
-    \\57
-    \\45
-    \\43
-    \\78
-    \\43
-    \\76
-    \\43
-    \\78
-    \\57
-    \\45
-    \\57
-    \\76
-    \\43
-    \\43
-    \\76
+    const example =
+        \\57
+        \\57
+        \\55
+        \\57
+        \\76
+        \\78
+        \\57
+        \\45
+        \\43
+        \\78
+        \\43
+        \\76
+        \\43
+        \\78
+        \\57
+        \\45
+        \\57
+        \\76
+        \\43
+        \\43
+        \\76
     ;
-    try std.testing.expectEqual(193050,  leastCommonProduct(try countIds(example)));
+    try std.testing.expectEqual(193050, leastCommonProduct(try countIds(example)));
 }

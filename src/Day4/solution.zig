@@ -5,16 +5,17 @@ const Allocator = std.mem.Allocator;
 pub fn solve(io: Io, gpa: Allocator) !void {
     const input = try std.Io.Dir.cwd().readFileAlloc(io, "src/Day4/input.txt", gpa, Io.Limit.unlimited);
     defer gpa.free(input);
-    std.debug.print("part 1: {d}\n", .{ totalInstructions(input) });
+    std.debug.print("part 1: {d}\n", .{totalInstructions(input)});
     const joined = try joinLines(gpa, input);
     defer gpa.free(joined);
-    std.debug.print("part 2: {d}\n", .{ minInstructions(joined) });
+    std.debug.print("part 2: {d}\n", .{minInstructions(joined)});
 }
 
-
-fn minInstructions(barcode: [] const u8) usize {
-    for(1..(barcode.len+1)) |period| {
-        if (isValidPeriod(barcode, period)) { return period; }
+fn minInstructions(barcode: []const u8) usize {
+    for (1..(barcode.len + 1)) |period| {
+        if (isValidPeriod(barcode, period)) {
+            return period;
+        }
     }
     unreachable;
 }
@@ -28,16 +29,20 @@ fn totalInstructions(list: []const u8) usize {
     return sum;
 }
 
-fn isValidPeriod(barcode: [] const u8, period: usize) bool {
+fn isValidPeriod(barcode: []const u8, period: usize) bool {
     std.debug.assert(period > 0);
-    for(0..(period)) |start| {
+    for (0..(period)) |start| {
         var first_known: ?u8 = null;
         var i = start;
         while (i < barcode.len) : (i += period) {
             const char = barcode[i];
-            if (char == '?') { continue; }
+            if (char == '?') {
+                continue;
+            }
             if (first_known) |known| {
-                if (char != known) { return false; }
+                if (char != known) {
+                    return false;
+                }
             } else {
                 first_known = char;
             }
@@ -107,7 +112,7 @@ test "all unknown" {
 }
 test "memory allocation" {
     const joined = try joinLines(std.testing.allocator,
-    \\rgbrgbrgbr
+        \\rgbrgbrgbr
         \\?rv
         \\o??v???y
         \\??bg?v??

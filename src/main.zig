@@ -7,23 +7,20 @@ const day2 = @import("Day2/solution.zig");
 const day3 = @import("Day3/solution.zig");
 const day4 = @import("Day4/solution.zig");
 
-
-
 pub fn main(init: std.process.Init) !void {
     var args = try init.minimal.args.iterateAllocator(init.gpa);
     defer args.deinit();
     _ = args.skip(); // jump over path
-    
+
     if (args.next()) |arg| {
         const day = try std.fmt.parseInt(usize, arg, 10);
         try runDay(day, init.io, init.gpa);
     } else {
         for (1..5) |day| {
-            std.debug.print("Day {d} ===================\n", .{ day });
+            std.debug.print("Day {d} ===================\n", .{day});
             try runDay(day, init.io, init.gpa);
         }
     }
-    
 }
 
 fn runDay(day: usize, io: Io, gpa: Allocator) !void {

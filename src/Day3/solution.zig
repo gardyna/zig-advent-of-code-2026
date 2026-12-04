@@ -2,7 +2,7 @@ const std = @import("std");
 const Io = std.Io;
 const Allocator = std.mem.Allocator;
 
-const GridError = error {
+const GridError = error{
     NotRectangular,
 };
 
@@ -11,19 +11,19 @@ const Grid = struct {
     width: usize,
     height: usize,
     stride: usize,
-    
-    fn init(text: []const u8) GridError!Grid{
+
+    fn init(text: []const u8) GridError!Grid {
         const trimmed = std.mem.trim(u8, text, "\r\n");
         const width = std.mem.indexOfScalar(u8, trimmed, '\n') orelse trimmed.len;
         const stride = width + 1;
         const height = (trimmed.len + 1) / stride;
-        
+
         if ((trimmed.len + 1) % stride != 0) {
             return GridError.NotRectangular;
         }
-        return .{ .cells = trimmed, .width = width, .height = height, .stride = stride};
+        return .{ .cells = trimmed, .width = width, .height = height, .stride = stride };
     }
-    
+
     fn isTree(self: Grid, row: usize, col: usize) bool {
         std.debug.assert(row < self.height and col < self.width);
         return self.cells[row * self.stride + col] == '#';
@@ -34,8 +34,8 @@ pub fn solve(io: Io, gpa: Allocator) !void {
     const input = try std.Io.Dir.cwd().readFileAlloc(io, "src/Day3/input.txt", gpa, Io.Limit.unlimited);
     defer gpa.free(input);
 
-    std.debug.print("part 1: {d}\n", .{ try countSquares(input) });
-    std.debug.print("part 2: {d}\n", .{ try countRotatedSquares(input)});
+    std.debug.print("part 1: {d}\n", .{try countSquares(input)});
+    std.debug.print("part 2: {d}\n", .{try countRotatedSquares(input)});
 }
 
 fn countSquares(map: []const u8) !u64 {
@@ -43,7 +43,7 @@ fn countSquares(map: []const u8) !u64 {
 }
 
 fn countRotatedSquares(map: []const u8) !u64 {
-     return count(map, true);
+    return count(map, true);
 }
 
 fn count(map: []const u8, is_rotation_allowed: bool) !u64 {
@@ -68,67 +68,73 @@ fn count(map: []const u8, is_rotation_allowed: bool) !u64 {
 }
 
 test "big 5 X 5" {
-    const map = \\#...#
-    \\.....
-    \\.....
-    \\.....
-    \\#...#
+    const map =
+        \\#...#
+        \\.....
+        \\.....
+        \\.....
+        \\#...#
     ;
     try expectSquares(1, map);
 }
 test "medium 5 X 5" {
-    const map = \\.#..#
-    \\.....
-    \\.....
-    \\.#..#
-    \\.....
+    const map =
+        \\.#..#
+        \\.....
+        \\.....
+        \\.#..#
+        \\.....
     ;
     try expectSquares(1, map);
 }
 test "min 5 X 5" {
-    const map = \\.....
-    \\.....
-    \\.##..
-    \\.##..
-    \\.....
+    const map =
+        \\.....
+        \\.....
+        \\.##..
+        \\.##..
+        \\.....
     ;
     try expectSquares(1, map);
 }
 test "cluttered 5 X 5" {
-    const map = \\#.###
-    \\.##.#
-    \\##.##
-    \\.#.#.
-    \\.##.#
+    const map =
+        \\#.###
+        \\.##.#
+        \\##.##
+        \\.#.#.
+        \\.##.#
     ;
     try expectSquares(1, map);
 }
 test "simple 2" {
-    const map = \\#..#
-    \\.##.
-    \\.##.
-    \\#..#
+    const map =
+        \\#..#
+        \\.##.
+        \\.##.
+        \\#..#
     ;
     try expectSquares(2, map);
 }
 test "shared pieces 2" {
-    const map = \\#...#
-    \\.....
-    \\..#.#
-    \\.....
-    \\#.#.#
+    const map =
+        \\#...#
+        \\.....
+        \\..#.#
+        \\.....
+        \\#.#.#
     ;
     try expectSquares(2, map);
 }
 test "ovelap" {
-    const map = 
-    \\#...#..
-    \\.......
-    \\..#...#
-    \\.......
-    \\#...#..
-    \\.......
-    \\..#...#
+    const map =
+        \\#...#..
+        \\.......
+        \\..#...#
+        \\.......
+        \\#...#..
+        \\.......
+        \\..#...#
     ;
     try expectSquares(2, map);
 }
