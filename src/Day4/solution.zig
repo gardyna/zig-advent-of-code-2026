@@ -6,7 +6,9 @@ pub fn solve(io: Io, gpa: Allocator) !void {
     const input = try std.Io.Dir.cwd().readFileAlloc(io, "src/Day4/input.txt", gpa, Io.Limit.unlimited);
     defer gpa.free(input);
     std.debug.print("part 1: {d}\n", .{ totalInstructions(input) });
-    std.debug.print("part 2: {d}\n", .{ 0 }); // todo
+    const joined = try joinLines(gpa, input);
+    defer gpa.free(joined);
+    std.debug.print("part 2: {d}\n", .{ minInstructions(joined) });
 }
 
 
@@ -42,6 +44,17 @@ fn isValidPeriod(barcode: [] const u8, period: usize) bool {
         }
     }
     return true;
+}
+
+/// caller owns returned slice
+fn joinLines(gpa: Allocator, text: []const u8) ![]u8 {
+    var list: std.ArrayList(u8) = .empty;
+    errdefer list.deinit(gpa); // in case we run out of memory for list (it is dynamic in size)
+    var tokens = std.mem.tokenizeScalar(u8, text, '\n');
+    while (tokens.next()) |line| {
+        try list.appendSlice(gpa, line);
+    }
+    return list.toOwnedSlice(gpa);
 }
 
 test "clean repetition, truncated at the end" {
@@ -91,4 +104,16 @@ test "group {3, 7} is vy passing" {
 }
 test "all unknown" {
     try std.testing.expectEqual(true, isValidPeriod("???", 1));
+}
+test "memory allocation" {
+    const joined = try joinLines(std.testing.allocator,
+    \\rgbrgbrgbr
+        \\?rv
+        \\o??v???y
+        \\??bg?v??
+        \\??b?????
+        \\???
+    );
+    defer std.testing.allocator.free(joined);
+    try std.testing.expectEqual(29, minInstructions(joined));
 }
