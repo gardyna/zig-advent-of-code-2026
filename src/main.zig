@@ -1,18 +1,37 @@
 const std = @import("std");
 const Io = std.Io;
+const Allocator = std.mem.Allocator;
 
 const day1 = @import("Day1/solution.zig");
 const day2 = @import("Day2/solution.zig");
 const day3 = @import("Day3/solution.zig");
 const day4 = @import("Day4/solution.zig");
 
+
+
 pub fn main(init: std.process.Init) !void {
-    std.debug.print("Day 1 ===================\n", .{});
-    try day1.solve(init.io, init.gpa);
-    std.debug.print("Day 2 ===================\n", .{});
-    try day2.solve(init.io, init.gpa);
-    std.debug.print("Day 3 ===================\n", .{});
-    try day3.solve(init.io, init.gpa);
-    std.debug.print("Day 4 ===================\n", .{});
-    try day4.solve(init.io, init.gpa);
+    var args = try init.minimal.args.iterateAllocator(init.gpa);
+    defer args.deinit();
+    _ = args.skip(); // jump over path
+    
+    if (args.next()) |arg| {
+        const day = try std.fmt.parseInt(usize, arg, 10);
+        try runDay(day, init.io, init.gpa);
+    } else {
+        for (1..5) |day| {
+            std.debug.print("Day {d} ===================\n", .{ day });
+            try runDay(day, init.io, init.gpa);
+        }
+    }
+    
+}
+
+fn runDay(day: usize, io: Io, gpa: Allocator) !void {
+    switch (day) {
+        1 => try day1.solve(io, gpa),
+        2 => try day2.solve(io, gpa),
+        3 => try day3.solve(io, gpa),
+        4 => try day4.solve(io, gpa),
+        else => return error.UnknownDay,
+    }
 }
