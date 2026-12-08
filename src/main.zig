@@ -6,6 +6,7 @@ const day1 = @import("Day1/solution.zig");
 const day2 = @import("Day2/solution.zig");
 const day3 = @import("Day3/solution.zig");
 const day4 = @import("Day4/solution.zig");
+const day5 = @import("Day5/solution.zig");
 
 pub fn main(init: std.process.Init) !void {
     var args = try init.minimal.args.iterateAllocator(init.gpa);
@@ -16,7 +17,7 @@ pub fn main(init: std.process.Init) !void {
         const day = try std.fmt.parseInt(usize, arg, 10);
         try runDay(day, init.io, init.gpa);
     } else {
-        for (1..5) |day| {
+        for (1..6) |day| {
             std.debug.print("Day {d} ===================\n", .{day});
             try runDay(day, init.io, init.gpa);
         }
@@ -29,6 +30,7 @@ fn runDay(day: usize, io: Io, gpa: Allocator) !void {
         2 => try day2.solve(io, gpa),
         3 => try day3.solve(io, gpa),
         4 => try day4.solve(io, gpa),
+        5 => try day5.solve(io, gpa),
         else => return error.UnknownDay,
     }
 }
